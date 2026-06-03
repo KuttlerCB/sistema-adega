@@ -1,0 +1,109 @@
+{% extends 'base.html' %}
+
+{% block title %}Contas a Pagar - Sistema PDV{% endblock %}
+
+{% block content %}
+<div class="page-shell">
+    <div class="section-hero">
+        <h1><i class="fa-solid fa-money-bill-wave"></i> Contas a Pagar</h1>
+        <p>Controle vencimentos, valores e status das despesas da operacao.</p>
+    </div>
+
+    <div class="page-grid">
+        <div class="app-card">
+            <h2><i class="fa-solid fa-plus"></i> Adicionar conta</h2>
+            <form id="form-conta">
+                <input type="text" name="descricao" placeholder="Descricao" required>
+                <input type="number" name="valor" placeholder="Valor" step="0.01" required>
+                <input type="date" name="vencimento" required>
+                <select name="status">
+                    <option value="Pendente">Pendente</option>
+                    <option value="Pago">Pago</option>
+                </select>
+                <button type="submit">Adicionar Conta</button>
+            </form>
+        </div>
+
+        <div class="app-card">
+            <h2><i class="fa-solid fa-list"></i> Contas cadastradas</h2>
+            <ul id="lista-contas" class="app-list"></ul>
+        </div>
+    </div>
+</div>
+
+<script>
+    async function carregarContas() {
+        const resp = await fetch('/contas_pagar/');
+        const contas = await resp.json();
+        const lista = document.getElementById('lista-contas');
+        lista.innerHTML = '';
+        contas.forEach(conta => {
+            let alerta = '';
+            const hoje = new Date();
+            const vencimento = new Date(conta.vencimento);
+            const diasRestantes = Math.ceil((vencimento - hoje) / (1000*60*60*24));
+            if (conta.status === 'Pendente' && diasRestantes <= 5 && diasRestantes >= 0) {
+                alerta = `<span class="status-chip status-warning">Vence em ${diasRestantes} dias</span>`;
+            }
+            const statusClass = conta.status === 'Pago' ? 'status-success' : 'status-warning';
+            lista.innerHTML += `
+                <li>
+                    <span>
+                        <b>${conta.descricao}</b> | Valor: R$ ${conta.valor.toFixed(2)} | Vencimento: ${conta.vencimento}
+                        ${alerta} | <span class="status-chip ${statusClass}">${conta.status}</span>
+                    </span>
+                    <span>
+                        <button onclick="editarConta(${conta.id}, '${conta.descricao}', ${conta.valor}, '${conta.vencimento}', '${conta.status}')"><i class="fa fa-edit"></i></button>
+                        <button onclick="removerConta(${conta.id})"><i class="fa fa-trash"></i></button>
+                    </span>
+                </li>
+            `;
+        });
+    }
+
+    document.getElementById('form-conta').onsubmit = async function(e) {
+        e.preventDefault();
+        const form = e.target;
+        const data = Object.fromEntries(new FormData(form));
+        data.valor = parseFloat(data.valor);
+        if (form.dataset.editando) {
+            const id = form.dataset.editando;
+            await fetch(`/contas_pagar/${id}`, {
+                method: 'PUT',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(data)
+            });
+            delete form.dataset.editando;
+            form.querySelector('button[type="submit"]').textContent = 'Adicionar Conta';
+        } else {
+            await fetch('/contas_pagar/', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(data)
+            });
+        }
+        form.reset();
+        carregarContas();
+    };
+
+    window.editarConta = function(id, descricao, valor, vencimento, status) {
+        const form = document.getElementById('form-conta');
+        form.descricao.value = descricao;
+        form.valor.value = valor;
+        form.vencimento.value = vencimento;
+        form.status.value = status;
+        form.dataset.editando = id;
+        form.querySelector('button[type="submit"]').textContent = 'Salvar Alteracoes';
+        form.scrollIntoView({behavior: 'smooth'});
+    }
+
+    window.removerConta = async function(id) {
+        if (confirm('Tem certeza que deseja remover esta conta?')) {
+            await fetch(`/contas_pagar/${id}`, {method: 'DELETE'});
+            carregarContas();
+        }
+    }
+
+    carregarContas();
+</script>
+{% endblock %}

@@ -1,0 +1,97 @@
+{% extends 'base.html' %}
+
+{% block title %}Fornecedores - Sistema PDV{% endblock %}
+
+{% block content %}
+<div class="page-shell">
+    <div class="section-hero">
+        <h1><i class="fa-solid fa-truck"></i> Fornecedores</h1>
+        <p>Cadastre e acompanhe os fornecedores usados nas compras da adega.</p>
+    </div>
+
+    <div class="page-grid">
+    <div class="app-card">
+        <h2><i class="fa-solid fa-plus"></i> Novo fornecedor</h2>
+        <form id="form-fornecedor">
+            <input type="text" name="nome" placeholder="Nome" required>
+            <input type="text" name="cnpj" placeholder="CNPJ">
+            <input type="text" name="telefone" placeholder="Telefone">
+            <input type="email" name="email" placeholder="Email">
+            <input type="text" name="endereco" placeholder="Endereço">
+            <button type="submit">Adicionar Fornecedor</button>
+        </form>
+    </div>
+    <div class="app-card">
+        <h2><i class="fa-solid fa-list"></i> Lista de fornecedores</h2>
+        <ul id="lista-fornecedores" class="app-list"></ul>
+    </div>
+    </div>
+</div>
+
+<script>
+async function carregarFornecedores() {
+    const resp = await fetch('/fornecedores/');
+    const fornecedores = await resp.json();
+    const lista = document.getElementById('lista-fornecedores');
+        lista.innerHTML = '';
+        fornecedores.forEach(f => {
+            const li = document.createElement('li');
+            li.innerHTML = `
+                <span>${f.nome} - ${f.cnpj} - ${f.telefone}</span>
+                <span>
+                    <button class="edit-btn" title="Editar" onclick="editarFornecedor(${f.id}, '${f.nome}', '${f.cnpj}', '${f.telefone}', '${f.email}', '${f.endereco}')"><i class='fa fa-pen'></i></button>
+                    <button class="remove-btn" title="Remover" onclick="removerFornecedor(${f.id})"><i class='fa fa-trash'></i></button>
+                </span>
+            `;
+            lista.appendChild(li);
+        });
+    }
+
+    document.getElementById('form-fornecedor').onsubmit = async function(e) {
+        e.preventDefault();
+        const form = e.target;
+        const data = Object.fromEntries(new FormData(form));
+        if (form.dataset.editando) {
+            // Editar fornecedor existente
+            const id = form.dataset.editando;
+            await fetch(`/fornecedores/${id}`, {
+                method: 'PUT',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(data)
+            });
+            delete form.dataset.editando;
+            form.querySelector('button[type="submit"]').textContent = 'Adicionar Fornecedor';
+        } else {
+            // Adicionar novo fornecedor
+            await fetch('/fornecedores/', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(data)
+            });
+        }
+        form.reset();
+        carregarFornecedores();
+    };
+
+    window.editarFornecedor = function(id, nome, cnpj, telefone, email, endereco) {
+        const form = document.getElementById('form-fornecedor');
+        form.nome.value = nome;
+        form.cnpj.value = cnpj;
+        form.telefone.value = telefone;
+        form.email.value = email;
+        form.endereco.value = endereco;
+        form.dataset.editando = id;
+        form.querySelector('button[type="submit"]').textContent = 'Salvar Alterações';
+        form.scrollIntoView({behavior: 'smooth'});
+    }
+
+    window.removerFornecedor = async function(id) {
+        if (confirm('Tem certeza que deseja remover este fornecedor?')) {
+            await fetch(`/fornecedores/${id}`, { method: 'DELETE' });
+            carregarFornecedores();
+        }
+    }
+
+    carregarFornecedores();
+    </script>
+{% endblock %}

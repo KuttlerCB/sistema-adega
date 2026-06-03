@@ -1,0 +1,189 @@
+{% extends 'base.html' %}
+
+{% block title %}Sistema PDV - Home{% endblock %}
+
+{% block extra_css %}
+<style>
+    body {
+        background: #f8f7fb;
+    }
+
+    .home-shell {
+        width: min(1120px, calc(100vw - 24px));
+        margin: 0 auto 36px;
+    }
+
+    .home-hero {
+        margin: 28px auto 20px;
+        padding: 34px;
+        background: linear-gradient(135deg, #1e1e2f 0%, #3700ff 100%);
+        border-radius: 8px;
+        color: white;
+        box-shadow: 0 8px 28px rgba(30, 30, 47, 0.18);
+    }
+
+    .home-hero h1 {
+        margin: 0 0 12px;
+        color: white;
+        text-align: left;
+        font-size: 32px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .home-hero p {
+        max-width: 640px;
+        margin: 0 0 24px;
+        line-height: 1.6;
+        opacity: 0.92;
+    }
+
+    .home-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .home-primary,
+    .home-secondary {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 12px 18px;
+        border-radius: 6px;
+        font-weight: 700;
+        text-decoration: none;
+        transition: transform 0.2s, background 0.2s, color 0.2s;
+    }
+
+    .home-primary {
+        background: white;
+        color: #2500b8;
+    }
+
+    .home-secondary {
+        background: rgba(255, 255, 255, 0.12);
+        color: white;
+        border: 1px solid rgba(255, 255, 255, 0.28);
+    }
+
+    .home-primary:hover,
+    .home-secondary:hover {
+        transform: translateY(-2px);
+    }
+
+    .home-primary:hover {
+        background: #f0edff;
+    }
+
+    .home-secondary:hover {
+        background: rgba(255, 255, 255, 0.2);
+    }
+
+    .home-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+        gap: 16px;
+    }
+
+    .home-card {
+        background: white;
+        border: 1px solid #e1dcea;
+        border-radius: 8px;
+        padding: 20px;
+        box-shadow: 0 4px 18px rgba(30, 30, 47, 0.1);
+        text-decoration: none;
+        color: #343241;
+        transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+    }
+
+    .home-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 8px 24px rgba(30, 30, 47, 0.16);
+        border-color: #d8d3e0;
+    }
+
+    .home-card i {
+        width: 42px;
+        height: 42px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 8px;
+        background: #f0edff;
+        color: #3700ff;
+        font-size: 20px;
+        margin-bottom: 14px;
+    }
+
+    .home-card h2 {
+        text-align: left;
+        color: #333;
+        font-size: 18px;
+        margin-bottom: 8px;
+    }
+
+    .home-card p {
+        margin: 0;
+        color: #666;
+        line-height: 1.5;
+        font-size: 14px;
+    }
+
+    @media (max-width: 720px) {
+        .home-hero {
+            padding: 24px;
+        }
+
+        .home-hero h1 {
+            font-size: 26px;
+        }
+
+        .home-actions a {
+            width: 100%;
+            justify-content: center;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="home-shell">
+    <section class="home-hero">
+        <h1><i class="fa-solid fa-wine-bottle"></i> Sistema PDV</h1>
+        <p>Controle vendas, estoque, clientes e financeiro em um painel mais limpo e organizado para a rotina da adega.</p>
+        <div class="home-actions">
+            <a href="/index" class="home-primary">
+                <i class="fa-solid fa-arrow-right"></i> Entrar no Sistema
+            </a>
+            <a href="{{ url_for('vendedores.ranking') }}?format=html" class="home-secondary">
+                <i class="fa-solid fa-crown"></i> Ver Ranking
+            </a>
+        </div>
+    </section>
+
+    <section class="home-grid" aria-label="Atalhos do sistema">
+        <a class="home-card" href="/index#tab-realizar-venda">
+            <i class="fa-solid fa-cash-register"></i>
+            <h2>Registrar Venda</h2>
+            <p>Acesse rapidamente a tela de venda, pagamento e cliente.</p>
+        </a>
+        <a class="home-card" href="/index#tab-produtos">
+            <i class="fa-solid fa-box"></i>
+            <h2>Produtos</h2>
+            <p>Cadastre produtos, ajuste precos e acompanhe quantidades.</p>
+        </a>
+        <a class="home-card" href="/index#tab-clientes">
+            <i class="fa-solid fa-user"></i>
+            <h2>Clientes</h2>
+            <p>Gerencie cadastros, contato e dados para vendas fiadas.</p>
+        </a>
+        <a class="home-card" href="/index#tab-dashboard">
+            <i class="fa-solid fa-chart-pie"></i>
+            <h2>Dashboard</h2>
+            <p>Veja indicadores de vendas, lucro e estoque em um resumo.</p>
+        </a>
+    </section>
+</div>
+{% endblock %}

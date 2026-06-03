@@ -1,0 +1,114 @@
+{% extends 'base.html' %}
+
+{% block title %}Promocoes - Sistema PDV{% endblock %}
+
+{% block content %}
+<div class="page-shell">
+    <div class="section-hero">
+        <h1><i class="fa-solid fa-tags"></i> Promocoes</h1>
+        <p>Configure precos promocionais e acompanhe periodos ativos, futuros e expirados.</p>
+    </div>
+
+    <div class="page-grid">
+        <div class="app-card">
+            <h2><i class="fa-solid fa-plus"></i> Cadastrar promocao</h2>
+            <form id="form-promocao">
+                <select name="produto_id" required>
+                    <option value="">Selecione o produto</option>
+                    {% for produto in produtos %}
+                    <option value="{{ produto.id }}">{{ produto.produto }}</option>
+                    {% endfor %}
+                </select>
+                <input type="number" name="preco_promocional" placeholder="Preco Promocional" step="0.01" required>
+                <input type="date" name="data_inicio" required>
+                <input type="date" name="data_fim" required>
+                <button type="submit">Adicionar Promocao</button>
+            </form>
+        </div>
+
+        <div class="app-card">
+            <h2><i class="fa-solid fa-list"></i> Promocoes ativas</h2>
+            <ul id="lista-promocoes" class="app-list"></ul>
+        </div>
+    </div>
+</div>
+
+<script>
+    async function carregarPromocoes() {
+        const resp = await fetch('/promocoes/');
+        const promocoes = await resp.json();
+        const lista = document.getElementById('lista-promocoes');
+        lista.innerHTML = '';
+        promocoes.forEach(promo => {
+            const hoje = new Date();
+            const inicio = new Date(promo.data_inicio);
+            const fim = new Date(promo.data_fim);
+            let status = '';
+            if (hoje >= inicio && hoje <= fim) {
+                status = '<span class="status-chip status-success">Ativa</span>';
+            } else if (hoje < inicio) {
+                status = '<span class="status-chip status-warning">Futura</span>';
+            } else {
+                status = '<span class="status-chip status-danger">Expirada</span>';
+            }
+            lista.innerHTML += `
+                <li>
+                    <span>
+                        <b>${promo.produto}</b> | Preco Promocional: R$ ${promo.preco_promocional.toFixed(2)} |
+                        Inicio: ${promo.data_inicio} | Fim: ${promo.data_fim} ${status}
+                    </span>
+                    <span>
+                        <button onclick="editarPromocao(${promo.id}, '${promo.produto_id}', ${promo.preco_promocional}, '${promo.data_inicio}', '${promo.data_fim}')"><i class="fa fa-edit"></i></button>
+                        <button onclick="removerPromocao(${promo.id})"><i class="fa fa-trash"></i></button>
+                    </span>
+                </li>
+            `;
+        });
+    }
+
+    document.getElementById('form-promocao').onsubmit = async function(e) {
+        e.preventDefault();
+        const form = e.target;
+        const data = Object.fromEntries(new FormData(form));
+        data.preco_promocional = parseFloat(data.preco_promocional);
+        if (form.dataset.editando) {
+            const id = form.dataset.editando;
+            await fetch(`/promocoes/${id}`, {
+                method: 'PUT',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(data)
+            });
+            delete form.dataset.editando;
+            form.querySelector('button[type="submit"]').textContent = 'Adicionar Promocao';
+        } else {
+            await fetch('/promocoes/', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(data)
+            });
+        }
+        form.reset();
+        carregarPromocoes();
+    };
+
+    window.editarPromocao = function(id, produto_id, preco_promocional, data_inicio, data_fim) {
+        const form = document.getElementById('form-promocao');
+        form.produto_id.value = produto_id;
+        form.preco_promocional.value = preco_promocional;
+        form.data_inicio.value = data_inicio;
+        form.data_fim.value = data_fim;
+        form.dataset.editando = id;
+        form.querySelector('button[type="submit"]').textContent = 'Salvar Alteracoes';
+        form.scrollIntoView({behavior: 'smooth'});
+    }
+
+    window.removerPromocao = async function(id) {
+        if (confirm('Tem certeza que deseja remover esta promocao?')) {
+            await fetch(`/promocoes/${id}`, {method: 'DELETE'});
+            carregarPromocoes();
+        }
+    }
+
+    carregarPromocoes();
+</script>
+{% endblock %}

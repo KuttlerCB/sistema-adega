@@ -1,0 +1,360 @@
+{% extends 'base.html' %}
+
+{% block title %}Sistema PDV - Painel{% endblock %}
+
+{% block content %}
+<div class="container">
+
+    <!-- Categoria -->
+    <div class="tab-content active" id="tab-categorias">
+        <div class="page-shell">
+            <div class="section-hero">
+                <h2><i class="fa-solid fa-layer-group"></i> Categorias</h2>
+                <p>Organize os produtos por grupos para facilitar cadastro, busca e controle.</p>
+            </div>
+            <div class="page-grid">
+                <div class="app-card">
+                    <h2><i class="fa-solid fa-plus"></i> Nova categoria</h2>
+                    <form id="category-form">
+                        <input type="text" id="category-name" placeholder="Nome da Categoria" required>
+                        <button type="submit">Adicionar</button>
+                    </form>
+                </div>
+                <div class="app-card" id="edit-category-panel" hidden>
+                    <h2><i class="fa-solid fa-pen"></i> Editar categoria</h2>
+                    <form id="edit-category-form">
+                        <input type="hidden" id="edit-category-id">
+                        <input type="text" id="edit-category-name" placeholder="Nome da Categoria" required>
+                        <button type="submit">Salvar alteracoes</button>
+                        <button type="button" id="cancel-edit-category" class="secondary-btn">Cancelar</button>
+                    </form>
+                </div>
+                <div class="app-card">
+                    <h2><i class="fa-solid fa-list"></i> Categorias cadastradas</h2>
+                    <ul id="category-list" class="app-list"></ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Produto -->
+    <div class="tab-content" id="tab-produtos">
+        <div class="page-shell">
+            <div class="section-hero">
+                <h2><i class="fa-solid fa-box"></i> Produtos</h2>
+                <p>Cadastre produtos, precos, categorias e quantidades disponiveis em estoque.</p>
+            </div>
+            <div class="page-grid">
+                <div class="app-card">
+                    <h2><i class="fa-solid fa-plus"></i> Novo produto</h2>
+                    <form id="product-form">
+                        <input type="text" id="product-name" placeholder="Nome do Produto" required>
+                        <input type="text" id="product-category" placeholder="Categoria" required>
+                        <input type="hidden" id="product-category-id">
+                        <input type="text" id="purchase-price" placeholder="Custo" required>
+                        <input type="text" id="selling-price" placeholder="Venda" required>
+                        <input type="number" id="product-quantity" placeholder="Quantidade" required>
+                        <button type="submit">Adicionar</button>
+                    </form>
+
+                    <div class="editar-produto" id="edit-product-panel" hidden>
+                        <h2><i class="fa-solid fa-pen"></i> Editar produto</h2>
+                        <form id="edit-product-form">
+                            <input type="hidden" id="edit-product-id">
+                            <input type="text" id="edit-product-name" placeholder="Nome do Produto" required>
+                            <input type="text" id="edit-product-category" placeholder="Categoria" required>
+                            <input type="hidden" id="edit-product-category-id">
+                            <input type="text" id="edit-purchase-price" placeholder="Custo" required>
+                            <input type="text" id="edit-selling-price" placeholder="Venda" required>
+                            <input type="number" id="edit-product-quantity" placeholder="Quantidade" required>
+                            <div class="button-group">
+                                <button type="submit" id="edit-product-button">Salvar</button>
+                                <button type="button" id="cancel-edit-product">Cancelar</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+                <div class="app-card">
+                    <h2><i class="fa-solid fa-list"></i> Produtos cadastrados</h2>
+                    <ul id="product-list" class="app-list"></ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Vendedores -->
+    <div class="tab-content" id="tab-vendedores">
+        <div class="page-shell">
+            <div class="section-hero">
+                <h2><i class="fa-solid fa-user-tie"></i> Vendedores</h2>
+                <p>Cadastre vendedores ativos para registrar vendas e acompanhar desempenho.</p>
+            </div>
+            <div class="page-grid">
+                <div class="app-card">
+                    <h2><i class="fa-solid fa-plus"></i> Novo vendedor</h2>
+                    <form id="vendor-form">
+                        <input type="text" id="vendor-name" placeholder="Nome" required>
+                        <input type="email" id="vendor-email" placeholder="Email" required>
+                        <input type="text" id="vendor-phone" placeholder="Telefone" required>
+                        <button type="submit">Cadastrar</button>
+                    </form>
+                </div>
+                <div class="app-card" id="edit-vendor-panel" hidden>
+                    <h2><i class="fa-solid fa-pen"></i> Editar vendedor</h2>
+                    <form id="edit-vendor-form">
+                        <input type="hidden" id="edit-vendor-id">
+                        <input type="text" id="edit-vendor-name" placeholder="Nome" required>
+                        <input type="email" id="edit-vendor-email" placeholder="Email" required>
+                        <input type="text" id="edit-vendor-phone" placeholder="Telefone" required>
+                        <label class="checkbox-row">
+                            <input type="checkbox" id="edit-vendor-active">
+                            Vendedor ativo
+                        </label>
+                        <button type="submit">Salvar alteracoes</button>
+                        <button type="button" id="cancel-edit-vendor" class="secondary-btn">Cancelar</button>
+                    </form>
+                </div>
+                <div class="app-card">
+                    <h2><i class="fa-solid fa-list"></i> Vendedores cadastrados</h2>
+                    <ul id="vendor-list" class="app-list"></ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Cliente -->
+    <div class="tab-content" id="tab-clientes">
+        <div class="page-shell">
+            <div class="section-hero">
+                <h2><i class="fa-solid fa-user"></i> Clientes</h2>
+                <p>Gerencie dados dos clientes para vendas, fiado, fidelidade e aniversariantes.</p>
+            </div>
+            <div class="page-grid">
+                <div class="app-card">
+                    <h2><i class="fa-solid fa-plus"></i> Novo cliente</h2>
+                    <form id="client-form">
+                        <input type="text" id="client-name" placeholder="Nome" required>
+                        <input type="text" id="client-cpf" placeholder="CPF" required>
+                        <input type="date" id="client-birthdate" placeholder="Data de nascimento" required>
+                        <input type="text" id="client-phone" placeholder="Telefone">
+                        <input type="email" id="client-email" placeholder="Email" required>
+                        <button type="submit">Cadastrar</button>
+                    </form>
+                </div>
+                <div class="app-card" id="edit-client-panel" hidden>
+                    <h2><i class="fa-solid fa-pen"></i> Editar cliente</h2>
+                    <form id="edit-client-form">
+                        <input type="hidden" id="edit-client-id">
+                        <input type="text" id="edit-client-name" placeholder="Nome" required>
+                        <input type="text" id="edit-client-cpf" placeholder="CPF" required>
+                        <input type="date" id="edit-client-birthdate" placeholder="Data de nascimento" required>
+                        <input type="text" id="edit-client-phone" placeholder="Telefone">
+                        <input type="email" id="edit-client-email" placeholder="Email" required>
+                        <label class="checkbox-row">
+                            <input type="checkbox" id="edit-client-active">
+                            Cliente ativo
+                        </label>
+                        <button type="submit">Salvar alteracoes</button>
+                        <button type="button" id="cancel-edit-client" class="secondary-btn">Cancelar</button>
+                    </form>
+                </div>
+                <div class="app-card">
+                    <h2><i class="fa-solid fa-list"></i> Clientes cadastrados</h2>
+                    <ul id="client-list" class="app-list"></ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Relatorio de Vendas -->
+    <div class="tab-content" id="tab-vendas">
+        <div class="page-shell">
+            <div class="section-hero">
+                <h2><i class="fa-solid fa-chart-line"></i> Relatorio de Vendas</h2>
+                <p>Acompanhe vendas registradas, total vendido, lucro do dia e formas de pagamento.</p>
+            </div>
+            <div class="dashboard-grid">
+                <div class="app-card">
+                    <h2><i class="fa-solid fa-calendar-day"></i> Resumo do dia</h2>
+                    <button type="button" id="daily-sales-refresh">Atualizar Vendas do Dia</button>
+                    <div class="metric-list">
+                        <div><span>Total vendido hoje</span><strong>R$ <span id="daily-total-sales">0.00</span></strong></div>
+                        <div><span>Lucro do dia</span><strong>R$ <span id="daily-total-profit">0.00</span></strong></div>
+                    </div>
+                    <ul id="daily-payment-methods" class="app-list"></ul>
+                </div>
+                <div class="app-card">
+                    <h2><i class="fa-solid fa-receipt"></i> Vendas registradas</h2>
+                    <ul id="sales-report" class="app-list"></ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dashboard -->
+    <div class="tab-content" id="tab-dashboard">
+        <div class="page-shell">
+            <div class="section-hero">
+                <h2><i class="fa-solid fa-chart-pie"></i> Dashboard</h2>
+                <p>Visualize indicadores de vendas, estoque, produtos em alerta e desempenho.</p>
+            </div>
+            <div class="app-card">
+                <h2><i class="fa-solid fa-gauge-high"></i> Indicadores principais</h2>
+                <div class="metric-grid">
+                    <div class="metric-card">
+                        <span>Vendas diarias</span>
+                        <strong>R$ <span id="kpi-vendas-diarias-valor">0.00</span></strong>
+                    </div>
+                    <div class="metric-card">
+                        <span>Valor em estoque</span>
+                        <strong>R$ <span id="kpi-valor-estoque-valor">0.00</span></strong>
+                    </div>
+                    <div class="metric-card">
+                        <span>Produtos em alerta</span>
+                        <strong><span id="kpi-estoque-baixo-valor">0</span></strong>
+                    </div>
+                    <div class="metric-card">
+                        <span>Produtos cadastrados</span>
+                        <strong><span id="kpi-produtos-count-valor">0</span></strong>
+                    </div>
+                </div>
+            </div>
+            <div class="app-card">
+                <h2><i class="fa-solid fa-chart-column"></i> Top produtos</h2>
+                <div class="chart-card">
+                    <canvas id="chart-top-produtos" height="120"></canvas>
+                </div>
+                <ul id="top-produtos-list" class="app-list"></ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Venda -->
+    <div class="tab-content" id="tab-realizar-venda">
+        <div class="page-shell">
+            <div class="section-hero">
+                <h2><i class="fa-solid fa-cash-register"></i> Realizar Venda</h2>
+                <p>Registre produtos, vendedor, cliente opcional e formas de pagamento da venda.</p>
+            </div>
+            <div class="page-grid sale-page-grid">
+                <div class="app-card">
+                    <h2><i class="fa-solid fa-cart-shopping"></i> Dados da venda</h2>
+                    <form id="sales-form">
+                        <div id="products-container">
+                            <div class="product-item">
+                                <input type="text" class="product-name" placeholder="Buscar produto pelo nome" autocomplete="off" required>
+                                <div class="product-suggestions"></div>
+                                <input type="number" class="product-quantity" placeholder="Quantidade" min="1" required>
+                            </div>
+                        </div>
+                        <button type="button" id="add-product">Adicionar Produto</button>
+                        <select id="sales-vendor-id" required>
+                            <option value="">Selecione o vendedor</option>
+                        </select>
+                        <select id="sales-client-id">
+                            <option value="">Cliente opcional</option>
+                        </select>
+                        <div class="payment-options">
+                            <label>Dinheiro recebido
+                                <input type="number" class="payment-value" data-payment-method="Dinheiro" id="cash-received" placeholder="0.00" min="0" step="0.01">
+                            </label>
+                            <label>Cartao
+                                <input type="number" class="payment-value" data-payment-method="Cartao" placeholder="0.00" min="0" step="0.01">
+                            </label>
+                            <label>Pix
+                                <input type="number" class="payment-value" data-payment-method="Pix" placeholder="0.00" min="0" step="0.01">
+                            </label>
+                            <label>Fiado
+                                <input type="number" class="payment-value" data-payment-method="Fiado" placeholder="0.00" min="0" step="0.01">
+                            </label>
+                        </div>
+                        <button type="submit">Finalizar</button>
+                    </form>
+                </div>
+                <div class="app-card">
+                    <h2><i class="fa-solid fa-calculator"></i> Resumo e fidelidade</h2>
+                    <div class="sale-summary">
+                        <div><span>Total da venda</span><strong>R$ <span id="sale-total">0.00</span></strong></div>
+                        <div><span>Total informado</span><strong>R$ <span id="payment-total">0.00</span></strong></div>
+                        <div><span>Falta</span><strong>R$ <span id="payment-missing">0.00</span></strong></div>
+                        <div><span>Troco</span><strong>R$ <span id="payment-change">0.00</span></strong></div>
+                    </div>
+                    <div id="fidelidade-status" class="fidelidade-box"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Caixa -->
+    <div class="tab-content" id="tab-caixa">
+        <div class="caixa-panel">
+            <div class="section-hero">
+                <h2><i class="fa-solid fa-vault"></i> Controle de Caixa</h2>
+                <p>Abra o caixa para liberar vendas e acompanhe o total vendido no caixa atual.</p>
+            </div>
+
+            <div class="caixa-grid">
+                <div class="estoque-card">
+                    <h3><i class="fa-solid fa-circle-info"></i> Status do caixa</h3>
+                    <div class="caixa-status">
+                        <div><span>Status</span><strong id="cash-register-state">Carregando...</strong></div>
+                        <div><span>Caixa</span><strong>#<span id="cash-register-id">--</span></strong></div>
+                        <div><span>Abertura</span><strong id="cash-register-opened-at">--</strong></div>
+                        <div><span>Total vendido</span><strong>R$ <span id="cash-register-total">0.00</span></strong></div>
+                        <div><span>Vendas registradas</span><strong id="cash-register-sales-count">0</strong></div>
+                    </div>
+                    <div class="estoque-acoes">
+                        <button type="button" id="open-cash-register"><i class="fa-solid fa-lock-open"></i> Abrir Caixa</button>
+                        <button type="button" id="close-cash-register"><i class="fa-solid fa-lock"></i> Fechar Caixa</button>
+                        <button type="button" id="refresh-cash-register"><i class="fa-solid fa-rotate"></i> Atualizar</button>
+                    </div>
+                </div>
+
+                <div class="estoque-card">
+                    <h3><i class="fa-solid fa-receipt"></i> Vendas deste caixa</h3>
+                    <ul id="cash-register-sales-list" class="estoque-lista"></ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Relatorios -->
+    <div class="tab-content" id="tab-relatorios">
+        <div class="estoque-relatorio">
+            <div class="section-hero">
+                <h2><i class="fa-solid fa-boxes-stacked"></i> Relatorios de Estoque</h2>
+                <p>Acompanhe alertas, resumo de unidades e valor total do estoque.</p>
+            </div>
+
+            <div class="estoque-card">
+                <div class="estoque-filtros">
+                    <label for="low-stock-limit">Limite de estoque</label>
+                    <input type="number" id="low-stock-limit" placeholder="Limite de estoque" value="5" min="0">
+                </div>
+
+                <div class="estoque-acoes">
+                    <button type="button" id="low-stock-button"><i class="fa-solid fa-list-check"></i> Listar Estoque Baixo</button>
+                    <button type="button" id="stock-summary-button"><i class="fa-solid fa-boxes-stacked"></i> Resumo de Estoque</button>
+                    <button type="button" id="valor-estoque-button"><i class="fa-solid fa-sack-dollar"></i> Valor do Estoque</button>
+                </div>
+            </div>
+
+            <div class="estoque-grid">
+                <div class="estoque-card">
+                    <h3><i class="fa-solid fa-circle-exclamation"></i> Produtos em alerta</h3>
+                    <ul id="low-stock-list" class="estoque-lista"></ul>
+                </div>
+                <div class="estoque-card">
+                    <h3><i class="fa-solid fa-chart-simple"></i> Resumo</h3>
+                    <div id="estoque-resumo" class="estoque-info"></div>
+                </div>
+                <div class="estoque-card">
+                    <h3><i class="fa-solid fa-coins"></i> Valor do estoque</h3>
+                    <div id="valor-estoque" class="estoque-info"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

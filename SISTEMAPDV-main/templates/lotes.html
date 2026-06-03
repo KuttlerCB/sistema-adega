@@ -1,0 +1,106 @@
+{% extends 'base.html' %}
+
+{% block title %}Controle de Lotes - Sistema PDV{% endblock %}
+
+{% block content %}
+<div class="page-shell">
+    <div class="section-hero">
+        <h1><i class="fa-solid fa-boxes-stacked"></i> Controle de Lotes e Validade</h1>
+        <p>Organize lotes, quantidades e vencimentos dos produtos cadastrados.</p>
+    </div>
+    
+    <div class="page-grid">
+    <div class="app-card">
+        <h2><i class="fa-solid fa-plus"></i> Cadastrar lote</h2>
+        <form id="form-lote">
+            <select name="produto_id" required>
+                <option value="">Selecione o produto</option>
+                {% for produto in produtos %}
+                <option value="{{ produto.id }}">{{ produto.produto }}</option>
+                {% endfor %}
+            </select>
+            <input type="text" name="numero_lote" placeholder="Número do Lote" required>
+            <input type="date" name="validade" required>
+            <input type="number" name="quantidade" placeholder="Quantidade" min="1" required>
+            <button type="submit">Adicionar Lote</button>
+        </form>
+    </div>
+    
+    <div class="app-card">
+        <h2><i class="fa-solid fa-list"></i> Lotes cadastrados</h2>
+        <ul id="lista-lotes" class="app-list"></ul>
+    </div>
+    </div>
+</div>
+
+<script>
+    async function carregarLotes() {            
+        const resp = await fetch('/lotes/');
+        const lotes = await resp.json();
+        const lista = document.getElementById('lista-lotes');
+        lista.innerHTML = '';
+        lotes.forEach(lote => {
+            const hoje = new Date();
+            const validade = new Date(lote.validade);
+            let alerta = '';
+            const diasRestantes = Math.ceil((validade - hoje) / (1000*60*60*24));
+            if (validade < hoje) {
+                alerta = '<span class="status-chip status-danger">Vencido</span>';
+            } else if (diasRestantes <= 5) {
+                alerta = '<span class="status-chip status-warning">Vence em ' + diasRestantes + ' dias</span>';
+            }
+            lista.innerHTML += `
+                <li>
+                    <b>${lote.produto}</b> | Lote: ${lote.numero_lote} | Validade: ${lote.validade} ${alerta} | Qtde: ${lote.quantidade}
+                    <button onclick="editarLote(${lote.id}, '${lote.produto_id}', '${lote.numero_lote}', '${lote.validade}', ${lote.quantidade})"><i class="fa fa-edit"></i></button>
+                    <button onclick="removerLote(${lote.id})"><i class="fa fa-trash"></i></button>
+                </li>
+            `;
+        });
+    }
+
+    document.getElementById('form-lote').onsubmit = async function(e) {
+        e.preventDefault();
+        const form = e.target;
+        const data = Object.fromEntries(new FormData(form));
+        if (form.dataset.editando) {
+            const id = form.dataset.editando;
+            await fetch(`/lotes/${id}`, {
+                method: 'PUT',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(data)
+            });
+            delete form.dataset.editando;
+            form.querySelector('button[type="submit"]').textContent = 'Adicionar Lote';
+        } else {
+            await fetch('/lotes/', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(data)
+            });
+        }
+        form.reset();
+        carregarLotes();
+    };
+
+    window.editarLote = function(id, produto_id, numero_lote, validade, quantidade) {
+        const form = document.getElementById('form-lote');
+        form.produto_id.value = produto_id;
+        form.numero_lote.value = numero_lote;
+        form.validade.value = validade;
+        form.quantidade.value = quantidade;
+        form.dataset.editando = id;
+        form.querySelector('button[type="submit"]').textContent = 'Salvar Alterações';
+        form.scrollIntoView({behavior: 'smooth'});
+    }
+
+    window.removerLote = async function(id) {
+        if (confirm('Tem certeza que deseja remover este lote?')) {
+            await fetch(`/lotes/${id}`, {method: 'DELETE'});
+            carregarLotes();
+        }
+    }
+
+    carregarLotes();
+</script>
+{% endblock %}

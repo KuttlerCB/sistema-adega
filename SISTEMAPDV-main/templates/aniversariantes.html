@@ -1,0 +1,303 @@
+{% extends 'base.html' %}
+
+{% block title %}Aniversariantes - Sistema PDV{% endblock %}
+
+{% block extra_css %}
+<style>
+    .aniversario-container {
+        max-width: 1100px;
+        margin: 24px auto 20px;
+        padding: 24px;
+        background: linear-gradient(135deg, #1e1e2f 0%, #3700ff 100%);
+        border-radius: 8px;
+        color: white;
+        box-shadow: 0 8px 28px rgba(30, 30, 47, 0.18);
+    }
+
+    .aniversario-container h1 {
+        margin: 0 0 10px 0;
+        font-size: 24px;
+        text-align: left;
+        color: white;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .mes-info {
+        font-size: 14px;
+        opacity: 0.9;
+        margin: 0;
+    }
+
+    .vista-seletor {
+        max-width: 1100px;
+        margin: 0 auto 20px;
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .vista-btn {
+        padding: 9px 16px;
+        border: 1px solid #d8d3e0;
+        background: white;
+        border-radius: 6px;
+        cursor: pointer;
+        font-weight: 600;
+        transition: all 0.2s;
+        color: #3700ff;
+        margin-top: 0;
+        box-shadow: none;
+    }
+
+    .vista-btn:hover {
+        background: #f0edff;
+        color: #2500b8;
+        transform: translateY(-1px);
+    }
+
+    .vista-btn.ativo {
+        background: #3700ff;
+        color: white;
+        border-color: #3700ff;
+    }
+
+    .grid-aniversariantes {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 15px;
+        max-width: 1100px;
+        margin: 0 auto 20px;
+    }
+
+    .card-aniversario {
+        background: white;
+        border-radius: 8px;
+        padding: 20px;
+        box-shadow: 0 4px 18px rgba(30, 30, 47, 0.1);
+        border: 1px solid #e1dcea;
+        border-left: 4px solid #3700ff;
+        transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .card-aniversario:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 8px 24px rgba(30, 30, 47, 0.16);
+    }
+
+    .card-header {
+        display: flex;
+        align-items: center;
+        margin-bottom: 12px;
+    }
+
+    .card-header i {
+        font-size: 24px;
+        color: #3700ff;
+        margin-right: 10px;
+    }
+
+    .card-nome {
+        font-size: 18px;
+        font-weight: 600;
+        color: #333;
+    }
+
+    .card-info {
+        margin-bottom: 8px;
+        color: #666;
+        font-size: 14px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .card-info i {
+        color: #3700ff;
+        width: 16px;
+    }
+
+    .tabela-aniversariantes {
+        width: 100%;
+        max-width: 1100px;
+        margin: 0 auto 20px;
+        border-collapse: collapse;
+        background: white;
+        border-radius: 8px;
+        overflow: hidden;
+        box-shadow: 0 4px 18px rgba(30, 30, 47, 0.1);
+    }
+
+    .tabela-aniversariantes thead {
+        background: #f8f7fb;
+        border-bottom: 2px solid #e1dcea;
+    }
+
+    .tabela-aniversariantes th {
+        padding: 12px;
+        text-align: left;
+        font-weight: 600;
+        color: #333;
+    }
+
+    .tabela-aniversariantes td {
+        padding: 12px;
+        border-bottom: 1px solid #e1dcea;
+    }
+
+    .tabela-aniversariantes tbody tr:hover {
+        background: #f8f7fb;
+    }
+
+    .data-aniversario {
+        font-weight: 600;
+        color: #3700ff;
+        font-size: 16px;
+    }
+
+    .sem-aniversariantes {
+        max-width: 1100px;
+        margin: 0 auto;
+        text-align: center;
+        padding: 60px 20px;
+        background: white;
+        border-radius: 8px;
+        color: #666;
+        border: 1px solid #e1dcea;
+        box-shadow: 0 4px 18px rgba(30, 30, 47, 0.1);
+    }
+
+    .sem-aniversariantes i {
+        font-size: 64px;
+        display: block;
+        margin-bottom: 20px;
+        color: #d8d3e0;
+    }
+
+    .sem-aniversariantes h2 {
+        color: #666;
+        margin-bottom: 10px;
+    }
+
+    @media (max-width: 768px) {
+        .aniversario-container,
+        .vista-seletor,
+        .grid-aniversariantes,
+        .tabela-aniversariantes,
+        .sem-aniversariantes {
+            margin-left: 12px;
+            margin-right: 12px;
+        }
+
+        .aniversario-container h1 {
+            font-size: 21px;
+        }
+
+        .tabela-aniversariantes {
+            display: block;
+            overflow-x: auto;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="aniversario-container">
+    <h1><i class="fa-solid fa-birthday-cake"></i> Clientes Aniversariantes</h1>
+    <p class="mes-info">Clientes que fazem aniversario em {{ mes_nome }}.</p>
+</div>
+
+<div class="vista-seletor">
+    <button class="vista-btn ativo" type="button" onclick="mudarVista('cards', this)">
+        <i class="fa-solid fa-th-large"></i> Cartoes
+    </button>
+    <button class="vista-btn" type="button" onclick="mudarVista('tabela', this)">
+        <i class="fa-solid fa-table"></i> Tabela
+    </button>
+</div>
+
+<div id="vista-cards" style="display: block;">
+    {% if clientes %}
+    <div class="grid-aniversariantes">
+        {% for cliente in clientes %}
+        <div class="card-aniversario">
+            <div class="card-header">
+                <i class="fa-solid fa-cake-candles"></i>
+                <span class="card-nome">{{ cliente.nome }}</span>
+            </div>
+            <div class="card-info">
+                <i class="fa-solid fa-calendar"></i>
+                <strong>{{ cliente.data_nascimento.strftime('%d de %B') }}</strong>
+            </div>
+            <div class="card-info">
+                <i class="fa-solid fa-phone"></i>
+                <span>{{ cliente.telefone or 'N/A' }}</span>
+            </div>
+            <div class="card-info">
+                <i class="fa-solid fa-envelope"></i>
+                <span style="word-break: break-all;">{{ cliente.email or 'N/A' }}</span>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="sem-aniversariantes">
+        <i class="fa-solid fa-cake-candles"></i>
+        <h2>Nenhum aniversariante em {{ mes_nome }}</h2>
+        <p>Nao ha clientes fazendo aniversario neste mes.</p>
+    </div>
+    {% endif %}
+</div>
+
+<div id="vista-tabela" style="display: none;">
+    {% if clientes %}
+    <table class="tabela-aniversariantes">
+        <thead>
+            <tr>
+                <th>Nome</th>
+                <th>Data de Aniversario</th>
+                <th>Telefone</th>
+                <th>Email</th>
+                <th>CPF</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for cliente in clientes %}
+            <tr>
+                <td><strong>{{ cliente.nome }}</strong></td>
+                <td><span class="data-aniversario">{{ cliente.data_nascimento.strftime('%d/%m') }}</span></td>
+                <td>{{ cliente.telefone or 'N/A' }}</td>
+                <td>{{ cliente.email or 'N/A' }}</td>
+                <td>{{ cliente.cpf }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="sem-aniversariantes">
+        <i class="fa-solid fa-cake-candles"></i>
+        <h2>Nenhum aniversariante em {{ mes_nome }}</h2>
+        <p>Nao ha clientes fazendo aniversario neste mes.</p>
+    </div>
+    {% endif %}
+</div>
+
+<script>
+    function mudarVista(vista, botao) {
+        document.getElementById('vista-cards').style.display = 'none';
+        document.getElementById('vista-tabela').style.display = 'none';
+
+        if (vista === 'cards') {
+            document.getElementById('vista-cards').style.display = 'block';
+        } else if (vista === 'tabela') {
+            document.getElementById('vista-tabela').style.display = 'block';
+        }
+
+        document.querySelectorAll('.vista-btn').forEach(btn => {
+            btn.classList.remove('ativo');
+        });
+        botao.classList.add('ativo');
+    }
+</script>
+{% endblock %}

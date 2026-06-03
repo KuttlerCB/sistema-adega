@@ -1,0 +1,343 @@
+{% extends 'base.html' %}
+
+{% block title %}Contas a Receber - Sistema PDV{% endblock %}
+
+{% block extra_css %}
+<style>
+    .contas-container {
+        max-width: 1100px;
+        margin: 24px auto 20px;
+        padding: 24px;
+        background: linear-gradient(135deg, #1e1e2f 0%, #3700ff 100%);
+        border-radius: 8px;
+        color: white;
+        box-shadow: 0 8px 28px rgba(30, 30, 47, 0.18);
+    }
+    .contas-container h1 {
+        margin: 0 0 10px 0;
+        font-size: 24px;
+        text-align: left;
+        color: white;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    .contas-container p {
+        margin: 0;
+        opacity: 0.9;
+    }
+    .resumo-cards {
+        max-width: 1100px;
+        margin: 0 auto 20px;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 15px;
+    }
+    .resumo-card {
+        background: white;
+        color: #333;
+        padding: 15px;
+        border-radius: 8px;
+        text-align: center;
+        border: 1px solid #e1dcea;
+        box-shadow: 0 4px 18px rgba(30, 30, 47, 0.1);
+    }
+    .resumo-card h3 {
+        margin: 0 0 10px 0;
+        font-size: 14px;
+        color: #666;
+    }
+    .resumo-card .valor {
+        font-size: 24px;
+        font-weight: bold;
+        color: #3700ff;
+    }
+    .tabela-contas {
+        width: 100%;
+        max-width: 1100px;
+        margin: 0 auto 20px;
+        border-collapse: collapse;
+        background: white;
+        border-radius: 8px;
+        overflow: hidden;
+        box-shadow: 0 4px 18px rgba(30, 30, 47, 0.1);
+    }
+    .tabela-contas thead {
+        background: #f8f7fb;
+        border-bottom: 2px solid #e1dcea;
+    }
+    .tabela-contas th {
+        padding: 12px;
+        text-align: left;
+        font-weight: 600;
+        color: #333;
+    }
+    .tabela-contas td {
+        padding: 12px;
+        border-bottom: 1px solid #e1dcea;
+    }
+    .tabela-contas tbody tr:hover {
+        background: #f8f7fb;
+    }
+    .status-badge {
+        display: inline-block;
+        padding: 4px 8px;
+        border-radius: 4px;
+        font-size: 12px;
+        font-weight: 600;
+    }
+    .status-pendente {
+        background: #fff3cd;
+        color: #856404;
+    }
+    .status-paga {
+        background: #d4edda;
+        color: #155724;
+    }
+    .status-vencida {
+        background: #f8d7da;
+        color: #721c24;
+    }
+    .btn-acao {
+        padding: 6px 12px;
+        margin: 0 2px;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 12px;
+        font-weight: 600;
+        transition: all 0.3s;
+    }
+    .btn-pagar {
+        background: #28a745;
+        color: white;
+    }
+    .btn-pagar:hover {
+        background: #218838;
+    }
+    .btn-cancelar {
+        background: #dc3545;
+        color: white;
+    }
+    .btn-cancelar:hover {
+        background: #c82333;
+    }
+    .sem-contas {
+        max-width: 1100px;
+        margin: 0 auto;
+        text-align: center;
+        padding: 40px;
+        color: #999;
+        background: white;
+        border-radius: 8px;
+        border: 1px solid #e1dcea;
+        box-shadow: 0 4px 18px rgba(30, 30, 47, 0.1);
+    }
+    .sem-contas i {
+        font-size: 48px;
+        display: block;
+        margin-bottom: 10px;
+        color: #ccc;
+    }
+    @media (max-width: 768px) {
+        .contas-container,
+        .resumo-cards,
+        .tabela-contas,
+        .sem-contas {
+            margin-left: 12px;
+            margin-right: 12px;
+        }
+        .tabela-contas {
+            display: block;
+            overflow-x: auto;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="contas-container">
+    <h1><i class="fa-solid fa-file-invoice-dollar"></i> Contas a Receber (Vendas no Fiado)</h1>
+    <p>Controle de vendas realizadas no fiado</p>
+</div>
+
+<div class="resumo-cards">
+    <div class="resumo-card">
+        <h3>Total Pendente</h3>
+        <div class="valor" id="total-pendente">R$ 0.00</div>
+    </div>
+    <div class="resumo-card">
+        <h3>Total Vencido</h3>
+        <div class="valor" id="total-vencido" style="color: #dc3545;">R$ 0.00</div>
+    </div>
+    <div class="resumo-card">
+        <h3>Contas Pendentes</h3>
+        <div class="valor" id="qtd-pendente">0</div>
+    </div>
+    <div class="resumo-card">
+        <h3>Contas Vencidas</h3>
+        <div class="valor" id="qtd-vencida" style="color: #dc3545;">0</div>
+    </div>
+</div>
+
+{% if contas %}
+<table class="tabela-contas">
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Cliente</th>
+            <th>Telefone</th>
+            <th>Valor</th>
+            <th>Data Vencimento</th>
+            <th>Status</th>
+            <th>Ações</th>
+        </tr>
+    </thead>
+    <tbody id="tabela-corpo">
+        {% for conta in contas %}
+        <tr id="conta-{{ conta.id }}">
+            <td>#{{ conta.id }}</td>
+            <td>{{ conta.cliente.nome }}</td>
+            <td>{{ conta.cliente.telefone or 'N/A' }}</td>
+            <td>R$ {{ "%.2f"|format(conta.valor) }}</td>
+            <td>{{ conta.data_vencimento.strftime('%d/%m/%Y') }}</td>
+            <td>
+                {% if conta.data_vencimento < now and conta.status == 'Pendente' %}
+                    <span class="status-badge status-vencida">VENCIDA</span>
+                {% else %}
+                    <span class="status-badge status-{{ conta.status.lower() }}">{{ conta.status }}</span>
+                {% endif %}
+            </td>
+            <td>
+                <button class="btn-acao btn-pagar" onclick="pagarConta({{ conta.id }})">
+                    <i class="fa-solid fa-check"></i> Pagar
+                </button>
+                <button class="btn-acao btn-cancelar" onclick="cancelarConta({{ conta.id }})">
+                    <i class="fa-solid fa-times"></i> Cancelar
+                </button>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<table class="tabela-contas" style="display: none;">
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Cliente</th>
+            <th>Telefone</th>
+            <th>Valor</th>
+            <th>Data Vencimento</th>
+            <th>Status</th>
+            <th>Ações</th>
+        </tr>
+    </thead>
+    <tbody id="tabela-corpo"></tbody>
+</table>
+<div class="sem-contas">
+    <i class="fa-solid fa-inbox"></i>
+    <h3>Nenhuma conta a receber encontrada</h3>
+    <p>Todas as contas foram pagas ou não há vendas no fiado registradas</p>
+</div>
+{% endif %}
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        carregarResumo();
+        carregarContas();
+    });
+
+    function carregarResumo() {
+        fetch('{{ url_for("contas_receber.api_resumo_contas") }}')
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById('total-pendente').textContent = 'R$ ' + data.total_pendente;
+                document.getElementById('total-vencido').textContent = 'R$ ' + data.total_vencido;
+                document.getElementById('qtd-pendente').textContent = data.quantidade_pendente;
+                document.getElementById('qtd-vencida').textContent = data.quantidade_vencida;
+            });
+    }
+
+    function carregarContas() {
+        fetch('{{ url_for("contas_receber.api_listar_contas") }}?status=Pendente')
+            .then(response => response.json())
+            .then(data => {
+                const tbody = document.getElementById('tabela-corpo');
+                const tabela = document.querySelector('.tabela-contas');
+                const semContas = document.querySelector('.sem-contas');
+                if (!tbody) return;
+
+                tbody.innerHTML = '';
+                
+                if (data.length === 0) {
+                    if (tabela) tabela.style.display = 'none';
+                    if (semContas) semContas.style.display = 'block';
+                    return;
+                }
+
+                if (tabela) tabela.style.display = 'table';
+                if (semContas) semContas.style.display = 'none';
+                
+                data.forEach(conta => {
+                    const statusClass = conta.dias_atraso > 0 ? 'status-vencida' : 'status-' + conta.status.toLowerCase();
+                    const statusText = conta.dias_atraso > 0 ? 'VENCIDA' : conta.status;
+                    
+                    const row = `
+                        <tr id="conta-${conta.id}">
+                            <td>#${conta.id}</td>
+                            <td>${conta.cliente_nome}</td>
+                            <td>${conta.cliente_telefone}</td>
+                            <td>R$ ${conta.valor}</td>
+                            <td>${conta.data_vencimento}</td>
+                            <td><span class="status-badge ${statusClass}">${statusText}</span></td>
+                            <td>
+                                <button class="btn-acao btn-pagar" onclick="pagarConta(${conta.id})">
+                                    <i class="fa-solid fa-check"></i> Pagar
+                                </button>
+                                <button class="btn-acao btn-cancelar" onclick="cancelarConta(${conta.id})">
+                                    <i class="fa-solid fa-times"></i> Cancelar
+                                </button>
+                            </td>
+                        </tr>
+                    `;
+                    tbody.innerHTML += row;
+                });
+            });
+    }
+
+    function pagarConta(id) {
+        if (confirm('Confirmar pagamento desta conta?')) {
+            fetch(`{{ url_for("contas_receber.marcar_paga", id=0) }}`.replace('0', id), { method: 'POST' })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.sucesso) {
+                        alert('Conta marcada como paga!');
+                        document.getElementById('conta-' + id).remove();
+                        carregarResumo();
+                        carregarContas();
+                    } else {
+                        alert(data.erro || data.mensagem || 'Erro ao pagar conta.');
+                    }
+                });
+        }
+    }
+
+    function cancelarConta(id) {
+        if (confirm('Tem certeza que deseja cancelar esta conta?')) {
+            fetch(`{{ url_for("contas_receber.cancelar_conta", id=0) }}`.replace('0', id), { method: 'POST' })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.sucesso) {
+                        alert('Conta cancelada!');
+                        document.getElementById('conta-' + id).remove();
+                        carregarResumo();
+                        carregarContas();
+                    } else {
+                        alert(data.erro || data.mensagem || 'Erro ao cancelar conta.');
+                    }
+                });
+        }
+    }
+</script>
+{% endblock %}

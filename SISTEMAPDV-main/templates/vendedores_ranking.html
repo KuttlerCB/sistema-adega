@@ -1,0 +1,212 @@
+{% extends 'base.html' %}
+
+{% block title %}Ranking de Vendedores - Sistema PDV{% endblock %}
+
+{% block extra_css %}
+<style>
+    .ranking-page {
+        width: min(1100px, calc(100vw - 24px));
+        margin: 0 auto 32px;
+    }
+
+    .ranking-card {
+        background: white;
+        border: 1px solid #e1dcea;
+        border-radius: 8px;
+        padding: 20px;
+        box-shadow: 0 4px 18px rgba(30, 30, 47, 0.1);
+        margin-bottom: 16px;
+    }
+
+    .ranking-filter {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(140px, 1fr)) auto;
+        gap: 12px;
+        align-items: end;
+    }
+
+    .ranking-field {
+        display: grid;
+        gap: 6px;
+    }
+
+    .ranking-field label {
+        color: #343241;
+        font-weight: 600;
+        font-size: 14px;
+    }
+
+    .ranking-filter button {
+        padding: 10px 16px;
+        margin-top: 0;
+    }
+
+    .ranking-highlight {
+        border-left: 4px solid #3700ff;
+        background: #f8f7fb;
+    }
+
+    .ranking-highlight h3 {
+        text-align: left;
+        color: #333;
+        margin-bottom: 12px;
+    }
+
+    .ranking-highlight p {
+        margin: 8px 0 0;
+        color: #343241;
+    }
+
+    .ranking-highlight strong {
+        color: #2500b8;
+    }
+
+    .ranking-table-wrap {
+        overflow-x: auto;
+    }
+
+    .ranking-table {
+        width: 100%;
+        border-collapse: collapse;
+        background: white;
+        border-radius: 8px;
+        overflow: hidden;
+    }
+
+    .ranking-table thead {
+        background: #f8f7fb;
+        border-bottom: 2px solid #e1dcea;
+    }
+
+    .ranking-table th,
+    .ranking-table td {
+        padding: 12px;
+        text-align: left;
+        border-bottom: 1px solid #e1dcea;
+        color: #343241;
+    }
+
+    .ranking-table th {
+        font-weight: 700;
+        color: #333;
+    }
+
+    .ranking-table tbody tr:hover {
+        background: #f8f7fb;
+    }
+
+    .ranking-table .winner {
+        background: #f0edff;
+    }
+
+    .ranking-position {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 32px;
+        height: 32px;
+        padding: 0 8px;
+        border-radius: 999px;
+        background: #3700ff;
+        color: white;
+        font-weight: 700;
+    }
+
+    .ranking-back {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        color: #3700ff;
+        text-decoration: none;
+        font-weight: 600;
+        margin-top: 4px;
+    }
+
+    .ranking-back:hover {
+        color: #2500b8;
+        text-decoration: underline;
+    }
+
+    @media (max-width: 720px) {
+        .ranking-filter {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="ranking-page">
+    <div class="section-hero">
+        <h1><i class="fa-solid fa-crown"></i> Ranking de Vendedores</h1>
+        <p>Veja o desempenho dos vendedores por mes e acompanhe o destaque do periodo.</p>
+    </div>
+
+    <div class="ranking-card">
+        <form id="ranking-filter" class="ranking-filter" method="get" action="{{ url_for('vendedores.ranking') }}">
+            <div class="ranking-field">
+                <label for="month">Mes</label>
+                <select id="month" name="month">
+                    {% for m in range(1,13) %}
+                    <option value="{{m}}" {% if data.month == m %}selected{% endif %}>{{"%02d"|format(m)}}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="ranking-field">
+                <label for="year">Ano</label>
+                <select id="year" name="year">
+                    {% set current_year = data.year %}
+                    {% for y in range(current_year-3, current_year+1) %}
+                    <option value="{{y}}" {% if data.year == y %}selected{% endif %}>{{y}}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <input type="hidden" name="format" value="html">
+            <button type="submit"><i class="fa-solid fa-filter"></i> Filtrar</button>
+        </form>
+    </div>
+
+    {% if data.vendedor_do_mes %}
+    <div class="ranking-card ranking-highlight">
+        <h3>Vendedor do Mes: <strong>{{ data.vendedor_do_mes.vendedor_nome }}</strong></h3>
+        <p>Quantidade vendida: <strong>{{ data.vendedor_do_mes.quantidade_total }}</strong></p>
+        <p>Valor total: R$ <strong>{{ "%.2f"|format(data.vendedor_do_mes.valor_total) }}</strong></p>
+    </div>
+    {% else %}
+    <div class="ranking-card ranking-highlight">
+        <h3>Nenhum vendedor com vendas neste periodo.</h3>
+    </div>
+    {% endif %}
+
+    <div class="ranking-card ranking-table-wrap">
+        <table class="ranking-table">
+            <thead>
+                <tr>
+                    <th>Posicao</th>
+                    <th>Vendedor</th>
+                    <th>Quantidade Vendida</th>
+                    <th>Valor Total (R$)</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for v in data.ranking %}
+                <tr class="{% if data.vendedor_do_mes and v.vendedor_id == data.vendedor_do_mes.vendedor_id %}winner{% endif %}">
+                    <td><span class="ranking-position">{{ loop.index }}</span></td>
+                    <td><strong>{{ v.vendedor_nome }}</strong></td>
+                    <td>{{ v.quantidade_total }}</td>
+                    <td>R$ {{ "%.2f"|format(v.valor_total) }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="4">Nenhum dado disponivel.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <a class="ranking-back" href="/"><i class="fa-solid fa-arrow-left"></i> Voltar ao Inicio</a>
+</div>
+{% endblock %}
